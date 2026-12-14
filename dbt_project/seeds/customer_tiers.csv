@@ -1,0 +1,4 @@
+tier_id,tier_name,tier_description
+1,Bronze,Lower lifetime value customers
+2,Silver,Middle lifetime value customers
+3,Gold,Higher lifetime value customers
