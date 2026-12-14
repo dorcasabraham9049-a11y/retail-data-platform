@@ -1,0 +1,120 @@
+
+version: 2
+
+sources:
+  - name: retail_raw
+    description: "Retail data extracted from Supabase and loaded into PostgreSQL."
+    database: retail_dw
+    schema: staging
+
+    tables:
+      - name: categories
+        description: "Product categories."
+        columns:
+          - name: category_id
+            data_tests:
+              - unique
+              - not_null
+
+      - name: customers
+        description: "Customer information."
+        columns:
+          - name: customer_id
+            data_tests:
+              - unique
+              - not_null
+
+      - name: addresses
+        description: "Customer addresses."
+        columns:
+          - name: address_id
+            data_tests:
+              - unique
+              - not_null
+
+          - name: customer_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('retail_raw', 'customers')
+                    field: customer_id
+
+      - name: products
+        description: "Product information and pricing."
+        columns:
+          - name: product_id
+            data_tests:
+              - unique
+              - not_null
+
+          - name: category_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('retail_raw', 'categories')
+                    field: category_id
+
+      - name: orders
+        description: "Customer order transactions."
+        columns:
+          - name: order_id
+            data_tests:
+              - unique
+              - not_null
+
+          - name: customer_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('retail_raw', 'customers')
+                    field: customer_id
+
+          - name: shipping_address_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('retail_raw', 'addresses')
+                    field: address_id
+
+      - name: order_items
+        description: "Individual items associated with customer orders."
+        columns:
+          - name: order_item_id
+            data_tests:
+              - unique
+              - not_null
+
+          - name: order_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('retail_raw', 'orders')
+                    field: order_id
+
+          - name: product_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('retail_raw', 'products')
+                    field: product_id
+
+      - name: payments
+        description: "Payment transactions associated with orders."
+        columns:
+          - name: payment_id
+            data_tests:
+              - unique
+              - not_null
+
+          - name: order_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('retail_raw', 'orders')
+                    field: order_id
